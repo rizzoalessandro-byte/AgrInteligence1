@@ -1,0 +1,954 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AgrIntelligence - Sistema AI di Monitoraggio</title>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Lexend:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #0a0f1a;
+            --bg-secondary: #141b2d;
+            --bg-card: #1a2235;
+            --accent-green: #00ff88;
+            --accent-yellow: #ffd93d;
+            --accent-red: #ff3864;
+            --accent-blue: #00d4ff;
+            --text-primary: #e8f0f2;
+            --text-secondary: #8b9bb3;
+            --border: #2d3a52;
+        }
+
+        body {
+            font-family: 'Lexend', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            overflow-x: hidden;
+            background-image: 
+                radial-gradient(circle at 20% 30%, rgba(0, 255, 136, 0.05) 0%, transparent 50%),
+                radial-gradient(circle at 80% 70%, rgba(0, 212, 255, 0.05) 0%, transparent 50%);
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 30px 0;
+            border-bottom: 2px solid var(--border);
+            margin-bottom: 40px;
+        }
+
+        .logo {
+            font-size: 28px;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--accent-green), var(--accent-blue));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-family: 'Space Mono', monospace;
+            letter-spacing: -1px;
+        }
+
+        .status-badge {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 20px;
+            background: var(--bg-secondary);
+            border: 1px solid var(--accent-green);
+            border-radius: 25px;
+            font-family: 'Space Mono', monospace;
+            font-size: 13px;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--accent-green);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.6; transform: scale(1.2); }
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 25px;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--accent-green), var(--accent-blue));
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .card:hover {
+            border-color: var(--accent-green);
+            transform: translateY(-3px);
+        }
+
+        .card:hover::before {
+            opacity: 1;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .card-title {
+            font-size: 14px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-secondary);
+        }
+
+        .card-value {
+            font-size: 36px;
+            font-weight: 800;
+            font-family: 'Space Mono', monospace;
+            line-height: 1;
+            margin: 15px 0;
+        }
+
+        .card-unit {
+            font-size: 16px;
+            color: var(--text-secondary);
+            margin-left: 5px;
+        }
+
+        .health-bar {
+            width: 100%;
+            height: 8px;
+            background: var(--bg-secondary);
+            border-radius: 10px;
+            overflow: hidden;
+            margin-top: 15px;
+            position: relative;
+        }
+
+        .health-fill {
+            height: 100%;
+            border-radius: 10px;
+            transition: width 1s ease, background 0.5s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .health-fill::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            animation: shimmer 2s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        .plant-section {
+            background: var(--bg-secondary);
+            border-radius: 20px;
+            padding: 35px;
+            margin-bottom: 40px;
+            border: 1px solid var(--border);
+        }
+
+        .plant-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .plant-name {
+            font-size: 24px;
+            font-weight: 700;
+        }
+
+        .health-score {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .score-circle {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            border: 4px solid;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            font-weight: 800;
+            font-family: 'Space Mono', monospace;
+            position: relative;
+        }
+
+        .score-label {
+            font-size: 13px;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .ai-analysis {
+            background: var(--bg-card);
+            border-left: 4px solid var(--accent-blue);
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+            font-size: 14px;
+            line-height: 1.7;
+        }
+
+        .ai-label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: var(--accent-blue);
+            font-family: 'Space Mono', monospace;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .robot-controls {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 25px;
+        }
+
+        .robot-btn {
+            background: var(--bg-card);
+            border: 2px solid var(--border);
+            color: var(--text-primary);
+            padding: 18px 25px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-family: 'Lexend', sans-serif;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .robot-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .robot-btn:hover::before {
+            left: 100%;
+        }
+
+        .robot-btn:hover {
+            border-color: var(--accent-green);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(0, 255, 136, 0.2);
+        }
+
+        .robot-btn.active {
+            background: var(--accent-green);
+            border-color: var(--accent-green);
+            color: var(--bg-primary);
+        }
+
+        .robot-icon {
+            font-size: 20px;
+        }
+
+        .sensor-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+            gap: 15px;
+        }
+
+        .sensor-mini {
+            background: var(--bg-secondary);
+            padding: 15px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            text-align: center;
+        }
+
+        .sensor-mini-value {
+            font-size: 24px;
+            font-weight: 700;
+            font-family: 'Space Mono', monospace;
+            margin: 8px 0;
+        }
+
+        .sensor-mini-label {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-secondary);
+        }
+
+        .trend {
+            font-size: 12px;
+            margin-top: 5px;
+        }
+
+        .trend.up { color: var(--accent-green); }
+        .trend.down { color: var(--accent-red); }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .card, .plant-section {
+            animation: fadeIn 0.6s ease forwards;
+        }
+
+        .card:nth-child(1) { animation-delay: 0.1s; }
+        .card:nth-child(2) { animation-delay: 0.2s; }
+        .card:nth-child(3) { animation-delay: 0.3s; }
+        .card:nth-child(4) { animation-delay: 0.4s; }
+
+        .log-entry {
+            background: var(--bg-card);
+            padding: 12px 16px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            font-size: 13px;
+            border-left: 3px solid var(--accent-green);
+            font-family: 'Space Mono', monospace;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            animation: slideIn 0.4s ease;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(-20px); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        .timestamp {
+            color: var(--text-secondary);
+            font-size: 11px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">🌾 AgrIntelligence</div>
+            <div class="status-badge">
+                <div class="status-dot"></div>
+                <span>Sistema Attivo</span>
+            </div>
+        </header>
+
+        <div class="grid">
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title">Temperatura</span>
+                    <span>🌡️</span>
+                </div>
+                <div class="card-value" id="temp">--<span class="card-unit">°C</span></div>
+                <div class="trend up" id="temp-trend">↗ +0.5°C</div>
+                <div class="health-bar">
+                    <div class="health-fill" id="temp-bar" style="width: 0%; background: var(--accent-green);"></div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title">Umidità Suolo</span>
+                    <span>💧</span>
+                </div>
+                <div class="card-value" id="humidity">--<span class="card-unit">%</span></div>
+                <div class="trend down" id="humidity-trend">↘ -2%</div>
+                <div class="health-bar">
+                    <div class="health-fill" id="humidity-bar" style="width: 0%; background: var(--accent-blue);"></div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title">Luce</span>
+                    <span>☀️</span>
+                </div>
+                <div class="card-value" id="light">--<span class="card-unit">lux</span></div>
+                <div class="trend up" id="light-trend">↗ +150 lux</div>
+                <div class="health-bar">
+                    <div class="health-fill" id="light-bar" style="width: 0%; background: var(--accent-yellow);"></div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title">pH Terreno</span>
+                    <span>⚗️</span>
+                </div>
+                <div class="card-value" id="ph">--</div>
+                <div class="trend" id="ph-trend">→ Stabile</div>
+                <div class="health-bar">
+                    <div class="health-fill" id="ph-bar" style="width: 0%; background: var(--accent-green);"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="plant-section">
+            <div class="plant-header">
+                <div>
+                    <div class="plant-name">Ettaro 1</div>
+                    <div style="color: var(--text-secondary); font-size: 14px; margin-top: 5px;">Settore Nord - Colture Miste</div>
+                </div>
+                <div class="health-score">
+                    <div>
+                        <div class="score-label">Salute Generale</div>
+                    </div>
+                    <div class="score-circle" id="health-circle-1" style="border-color: var(--accent-green); color: var(--accent-green);">
+                        <span id="health-score-1">--</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="sensor-grid">
+                <div class="sensor-mini">
+                    <div class="sensor-mini-label">N (Azoto)</div>
+                    <div class="sensor-mini-value" style="color: var(--accent-green);" id="nitrogen-1">78</div>
+                    <div class="trend up">Ottimale</div>
+                </div>
+                <div class="sensor-mini">
+                    <div class="sensor-mini-label">P (Fosforo)</div>
+                    <div class="sensor-mini-value" style="color: var(--accent-blue);" id="phosphorus-1">45</div>
+                    <div class="trend">Buono</div>
+                </div>
+                <div class="sensor-mini">
+                    <div class="sensor-mini-label">K (Potassio)</div>
+                    <div class="sensor-mini-value" style="color: var(--accent-yellow);" id="potassium-1">62</div>
+                    <div class="trend up">Ottimale</div>
+                </div>
+                <div class="sensor-mini">
+                    <div class="sensor-mini-label">Crescita</div>
+                    <div class="sensor-mini-value" style="color: var(--accent-green);" id="growth-1">+5mm</div>
+                    <div class="trend up">Ultima 24h</div>
+                </div>
+            </div>
+
+            <div class="ai-analysis">
+                <div class="ai-label">
+                    <span>🤖</span>
+                    <span>Analisi AI in Tempo Reale</span>
+                </div>
+                <div id="ai-text-1">
+                    Analizzando i dati dei sensori...
+                </div>
+            </div>
+
+            <div class="robot-controls">
+                <button class="robot-btn" onclick="activateRobot('water', 1, event)">
+                    <span class="robot-icon">💧</span>
+                    <span>Irrigazione</span>
+                </button>
+                <button class="robot-btn" onclick="activateRobot('fertilize', 1, event)">
+                    <span class="robot-icon">🌱</span>
+                    <span>Fertilizzante</span>
+                </button>
+                <button class="robot-btn" onclick="activateRobot('prune', 1, event)">
+                    <span class="robot-icon">✂️</span>
+                    <span>Potatura</span>
+                </button>
+                <button class="robot-btn" onclick="activateRobot('light', 1, event)">
+                    <span class="robot-icon">💡</span>
+                    <span>Luce LED</span>
+                </button>
+            </div>
+        </div>
+
+        <div class="plant-section">
+            <div class="plant-header">
+                <div>
+                    <div class="plant-name">Ettaro 2</div>
+                    <div style="color: var(--text-secondary); font-size: 14px; margin-top: 5px;">Settore Est - Ortaggi</div>
+                </div>
+                <div class="health-score">
+                    <div>
+                        <div class="score-label">Salute Generale</div>
+                    </div>
+                    <div class="score-circle" id="health-circle-2" style="border-color: var(--accent-yellow); color: var(--accent-yellow);">
+                        <span id="health-score-2">--</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="sensor-grid">
+                <div class="sensor-mini">
+                    <div class="sensor-mini-label">N (Azoto)</div>
+                    <div class="sensor-mini-value" style="color: var(--accent-green);" id="nitrogen-2">65</div>
+                    <div class="trend">Buono</div>
+                </div>
+                <div class="sensor-mini">
+                    <div class="sensor-mini-label">P (Fosforo)</div>
+                    <div class="sensor-mini-value" style="color: var(--accent-blue);" id="phosphorus-2">38</div>
+                    <div class="trend down">Basso</div>
+                </div>
+                <div class="sensor-mini">
+                    <div class="sensor-mini-label">K (Potassio)</div>
+                    <div class="sensor-mini-value" style="color: var(--accent-yellow);" id="potassium-2">58</div>
+                    <div class="trend">Buono</div>
+                </div>
+                <div class="sensor-mini">
+                    <div class="sensor-mini-label">Crescita</div>
+                    <div class="sensor-mini-value" style="color: var(--accent-yellow);" id="growth-2">+3mm</div>
+                    <div class="trend">Ultima 24h</div>
+                </div>
+            </div>
+
+            <div class="ai-analysis">
+                <div class="ai-label">
+                    <span>🤖</span>
+                    <span>Analisi AI in Tempo Reale</span>
+                </div>
+                <div id="ai-text-2">
+                    Analizzando i dati dei sensori...
+                </div>
+            </div>
+
+            <div class="robot-controls">
+                <button class="robot-btn" onclick="activateRobot('water', 2, event)">
+                    <span class="robot-icon">💧</span>
+                    <span>Irrigazione</span>
+                </button>
+                <button class="robot-btn" onclick="activateRobot('fertilize', 2, event)">
+                    <span class="robot-icon">🌱</span>
+                    <span>Fertilizzante</span>
+                </button>
+                <button class="robot-btn" onclick="activateRobot('prune', 2, event)">
+                    <span class="robot-icon">✂️</span>
+                    <span>Potatura</span>
+                </button>
+                <button class="robot-btn" onclick="activateRobot('light', 2, event)">
+                    <span class="robot-icon">💡</span>
+                    <span>Luce LED</span>
+                </button>
+            </div>
+        </div>
+
+        <div class="plant-section">
+            <div class="plant-header">
+                <div>
+                    <div class="plant-name">Ettaro 3</div>
+                    <div style="color: var(--text-secondary); font-size: 14px; margin-top: 5px;">Settore Sud - Serra Idroponica</div>
+                </div>
+                <div class="health-score">
+                    <div>
+                        <div class="score-label">Salute Generale</div>
+                    </div>
+                    <div class="score-circle" id="health-circle-3" style="border-color: var(--accent-green); color: var(--accent-green);">
+                        <span id="health-score-3">--</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="sensor-grid">
+                <div class="sensor-mini">
+                    <div class="sensor-mini-label">N (Azoto)</div>
+                    <div class="sensor-mini-value" style="color: var(--accent-green);" id="nitrogen-3">82</div>
+                    <div class="trend up">Ottimale</div>
+                </div>
+                <div class="sensor-mini">
+                    <div class="sensor-mini-label">P (Fosforo)</div>
+                    <div class="sensor-mini-value" style="color: var(--accent-blue);" id="phosphorus-3">51</div>
+                    <div class="trend up">Ottimale</div>
+                </div>
+                <div class="sensor-mini">
+                    <div class="sensor-mini-label">K (Potassio)</div>
+                    <div class="sensor-mini-value" style="color: var(--accent-yellow);" id="potassium-3">68</div>
+                    <div class="trend up">Ottimale</div>
+                </div>
+                <div class="sensor-mini">
+                    <div class="sensor-mini-label">Crescita</div>
+                    <div class="sensor-mini-value" style="color: var(--accent-green);" id="growth-3">+7mm</div>
+                    <div class="trend up">Ultima 24h</div>
+                </div>
+            </div>
+
+            <div class="ai-analysis">
+                <div class="ai-label">
+                    <span>🤖</span>
+                    <span>Analisi AI in Tempo Reale</span>
+                </div>
+                <div id="ai-text-3">
+                    Analizzando i dati dei sensori...
+                </div>
+            </div>
+
+            <div class="robot-controls">
+                <button class="robot-btn" onclick="activateRobot('water', 3, event)">
+                    <span class="robot-icon">💧</span>
+                    <span>Irrigazione</span>
+                </button>
+                <button class="robot-btn" onclick="activateRobot('fertilize', 3, event)">
+                    <span class="robot-icon">🌱</span>
+                    <span>Fertilizzante</span>
+                </button>
+                <button class="robot-btn" onclick="activateRobot('prune', 3, event)">
+                    <span class="robot-icon">✂️</span>
+                    <span>Potatura</span>
+                </button>
+                <button class="robot-btn" onclick="activateRobot('light', 3, event)">
+                    <span class="robot-icon">💡</span>
+                    <span>Luce LED</span>
+                </button>
+            </div>
+        </div>
+
+        <div class="plant-section">
+            <h3 style="margin-bottom: 20px; font-size: 18px;">📋 Log Attività Robot</h3>
+            <div id="activity-log"></div>
+        </div>
+    </div>
+
+    <script>
+        // Simulazione dati sensori in tempo reale per 3 ettari
+        const sensorData = {
+            temperature: 22,
+            humidity: 65,
+            light: 850,
+            ph: 6.5,
+            hectares: [
+                {
+                    id: 1,
+                    name: 'Ettaro 1',
+                    nitrogen: 78,
+                    phosphorus: 45,
+                    potassium: 62,
+                    localTemp: 22,
+                    localHumidity: 68
+                },
+                {
+                    id: 2,
+                    name: 'Ettaro 2',
+                    nitrogen: 65,
+                    phosphorus: 38,
+                    potassium: 58,
+                    localTemp: 24,
+                    localHumidity: 58
+                },
+                {
+                    id: 3,
+                    name: 'Ettaro 3',
+                    nitrogen: 82,
+                    phosphorus: 51,
+                    potassium: 68,
+                    localTemp: 21,
+                    localHumidity: 75
+                }
+            ]
+        };
+
+        const activityLog = [];
+
+        // Funzione per simulare l'AI che analizza i dati per ogni ettaro
+        function analyzeWithAI(data, hectareData) {
+            const healthScore = calculateHealthScore(data, hectareData);
+            
+            let analysis = '';
+            let recommendations = [];
+
+            // Usa i dati locali dell'ettaro se disponibili
+            const temp = hectareData ? hectareData.localTemp : data.temperature;
+            const humidity = hectareData ? hectareData.localHumidity : data.humidity;
+
+            // Analisi temperatura
+            if (temp < 18) {
+                analysis += 'La temperatura è sotto il range ottimale. ';
+                recommendations.push('Aumentare riscaldamento ambientale');
+            } else if (temp > 28) {
+                analysis += 'La temperatura è eccessiva. ';
+                recommendations.push('Attivare ventilazione');
+            } else {
+                analysis += 'Temperatura ottimale per la crescita. ';
+            }
+
+            // Analisi umidità
+            if (humidity < 50) {
+                analysis += 'Il terreno sta diventando secco. ';
+                recommendations.push('Programmare irrigazione');
+            } else if (humidity > 80) {
+                analysis += 'Rischio di ristagno idrico. ';
+                recommendations.push('Ridurre irrigazione');
+            } else {
+                analysis += 'Livello di umidità ideale. ';
+            }
+
+            // Analisi luce
+            if (data.light < 600) {
+                analysis += 'Illuminazione insufficiente. ';
+                recommendations.push('Attivare luci LED supplementari');
+            } else if (data.light > 1200) {
+                analysis += 'Eccesso di esposizione luminosa. ';
+                recommendations.push('Proteggere dalla luce diretta');
+            } else {
+                analysis += 'Esposizione luminosa corretta. ';
+            }
+
+            // Analisi pH
+            if (data.ph < 6.0) {
+                analysis += 'Il terreno è troppo acido. ';
+                recommendations.push('Correggere pH con calce');
+            } else if (data.ph > 7.5) {
+                analysis += 'Il terreno è troppo alcalino. ';
+                recommendations.push('Acidificare il terreno');
+            } else {
+                analysis += 'pH del terreno equilibrato. ';
+            }
+
+            // Analisi nutrienti (specifici per ettaro)
+            if (hectareData) {
+                if (hectareData.nitrogen < 60) {
+                    recommendations.push('Fertilizzare con azoto');
+                }
+                if (hectareData.phosphorus < 40) {
+                    recommendations.push('Integrare fosforo');
+                }
+                if (hectareData.potassium < 50) {
+                    recommendations.push('Integrare potassio');
+                }
+            }
+
+            if (recommendations.length > 0) {
+                analysis += '\n\n🎯 Raccomandazioni: ' + recommendations.join(', ') + '.';
+            } else {
+                analysis += '\n\n✅ Tutte le condizioni sono ottimali. Continuare il monitoraggio regolare.';
+            }
+
+            return {
+                score: healthScore,
+                analysis: analysis
+            };
+        }
+
+        function calculateHealthScore(data, hectareData) {
+            let score = 100;
+            
+            const temp = hectareData ? hectareData.localTemp : data.temperature;
+            const humidity = hectareData ? hectareData.localHumidity : data.humidity;
+            
+            // Penalità temperatura
+            if (temp < 18 || temp > 28) score -= 15;
+            else if (temp < 20 || temp > 26) score -= 5;
+            
+            // Penalità umidità
+            if (humidity < 50 || humidity > 80) score -= 15;
+            else if (humidity < 55 || humidity > 75) score -= 5;
+            
+            // Penalità luce
+            if (data.light < 600 || data.light > 1200) score -= 10;
+            else if (data.light < 700 || data.light > 1100) score -= 3;
+            
+            // Penalità pH
+            if (data.ph < 6.0 || data.ph > 7.5) score -= 10;
+            else if (data.ph < 6.2 || data.ph > 7.2) score -= 3;
+            
+            // Penalità nutrienti
+            if (hectareData) {
+                if (hectareData.nitrogen < 60) score -= 5;
+                if (hectareData.phosphorus < 40) score -= 5;
+                if (hectareData.potassium < 50) score -= 5;
+            }
+            
+            return Math.max(0, Math.min(100, score));
+        }
+
+        function updateDashboard() {
+            // Aggiorna valori sensori globali con variazioni casuali
+            sensorData.temperature += (Math.random() - 0.5) * 0.3;
+            sensorData.humidity += (Math.random() - 0.5) * 1.5;
+            sensorData.light += (Math.random() - 0.5) * 30;
+            sensorData.ph += (Math.random() - 0.5) * 0.05;
+
+            // Mantieni i valori in range realistici
+            sensorData.temperature = Math.max(15, Math.min(32, sensorData.temperature));
+            sensorData.humidity = Math.max(30, Math.min(95, sensorData.humidity));
+            sensorData.light = Math.max(200, Math.min(1500, sensorData.light));
+            sensorData.ph = Math.max(5.0, Math.min(8.0, sensorData.ph));
+
+            // Aggiorna UI globale
+            document.getElementById('temp').innerHTML = sensorData.temperature.toFixed(1) + '<span class="card-unit">°C</span>';
+            document.getElementById('humidity').innerHTML = sensorData.humidity.toFixed(0) + '<span class="card-unit">%</span>';
+            document.getElementById('light').innerHTML = sensorData.light.toFixed(0) + '<span class="card-unit">lux</span>';
+            document.getElementById('ph').textContent = sensorData.ph.toFixed(1);
+
+            // Aggiorna barre di salute globali
+            document.getElementById('temp-bar').style.width = ((sensorData.temperature - 15) / 17 * 100) + '%';
+            document.getElementById('humidity-bar').style.width = sensorData.humidity + '%';
+            document.getElementById('light-bar').style.width = (sensorData.light / 15) + '%';
+            document.getElementById('ph-bar').style.width = ((sensorData.ph - 5) / 3 * 100) + '%';
+
+            // Aggiorna ogni ettaro
+            sensorData.hectares.forEach((hectare, index) => {
+                // Variazioni casuali per ogni ettaro
+                hectare.nitrogen += (Math.random() - 0.5) * 0.5;
+                hectare.phosphorus += (Math.random() - 0.5) * 0.3;
+                hectare.potassium += (Math.random() - 0.5) * 0.4;
+                hectare.localTemp += (Math.random() - 0.5) * 0.2;
+                hectare.localHumidity += (Math.random() - 0.5) * 1.0;
+
+                // Limita i valori
+                hectare.nitrogen = Math.max(40, Math.min(100, hectare.nitrogen));
+                hectare.phosphorus = Math.max(30, Math.min(80, hectare.phosphorus));
+                hectare.potassium = Math.max(40, Math.min(90, hectare.potassium));
+                hectare.localTemp = Math.max(15, Math.min(32, hectare.localTemp));
+                hectare.localHumidity = Math.max(30, Math.min(95, hectare.localHumidity));
+
+                const hectareId = hectare.id;
+
+                // Aggiorna UI dell'ettaro
+                document.getElementById(`nitrogen-${hectareId}`).textContent = hectare.nitrogen.toFixed(0);
+                document.getElementById(`phosphorus-${hectareId}`).textContent = hectare.phosphorus.toFixed(0);
+                document.getElementById(`potassium-${hectareId}`).textContent = hectare.potassium.toFixed(0);
+
+                // Analisi AI per questo ettaro
+                const aiResult = analyzeWithAI(sensorData, hectare);
+                document.getElementById(`health-score-${hectareId}`).textContent = aiResult.score;
+                document.getElementById(`ai-text-${hectareId}`).textContent = aiResult.analysis;
+
+                // Aggiorna colore punteggio salute
+                const healthCircle = document.getElementById(`health-circle-${hectareId}`);
+                if (aiResult.score >= 80) {
+                    healthCircle.style.borderColor = 'var(--accent-green)';
+                    healthCircle.style.color = 'var(--accent-green)';
+                } else if (aiResult.score >= 60) {
+                    healthCircle.style.borderColor = 'var(--accent-yellow)';
+                    healthCircle.style.color = 'var(--accent-yellow)';
+                } else {
+                    healthCircle.style.borderColor = 'var(--accent-red)';
+                    healthCircle.style.color = 'var(--accent-red)';
+                }
+            });
+        }
+
+        function activateRobot(action, hectareId, event) {
+            const actions = {
+                water: { icon: '💧', text: 'Irrigazione attivata', duration: 15 },
+                fertilize: { icon: '🌱', text: 'Fertilizzazione in corso', duration: 10 },
+                prune: { icon: '✂️', text: 'Potatura programmata', duration: 5 },
+                light: { icon: '💡', text: 'Luci LED attivate', duration: 20 }
+            };
+
+            const actionData = actions[action];
+            if (!actionData) return;
+
+            const hectareName = sensorData.hectares.find(h => h.id === hectareId)?.name || `Ettaro ${hectareId}`;
+
+            // Aggiungi al log
+            const timestamp = new Date().toLocaleTimeString('it-IT');
+            const logEntry = `<div class="log-entry">
+                <span>${actionData.icon}</span>
+                <span>${actionData.text} - ${hectareName}</span>
+                <span style="margin-left: auto;" class="timestamp">${timestamp}</span>
+            </div>`;
+
+            const logContainer = document.getElementById('activity-log');
+            logContainer.innerHTML = logEntry + logContainer.innerHTML;
+
+            // Limita a 15 voci
+            const entries = logContainer.getElementsByClassName('log-entry');
+            while (entries.length > 15) {
+                logContainer.removeChild(entries[entries.length - 1]);
+            }
+
+            // Effetto visivo sul pulsante (solo se event è definito)
+            if (event && event.target) {
+                const btn = event.target.closest('.robot-btn');
+                if (btn) {
+                    btn.classList.add('active');
+                    setTimeout(() => {
+                        btn.classList.remove('active');
+                    }, 2000);
+                }
+            }
+
+            // Simula effetto sui dati dell'ettaro specifico
+            setTimeout(() => {
+                const hectare = sensorData.hectares.find(h => h.id === hectareId);
+                if (hectare) {
+                    if (action === 'water') hectare.localHumidity += 8;
+                    if (action === 'fertilize') {
+                        hectare.nitrogen += 5;
+                        hectare.phosphorus += 3;
+                        hectare.potassium += 4;
+                    }
+                }
+                updateDashboard();
+            }, 1000);
+        }
+
+        // Inizializza e aggiorna ogni 2 secondi
+        updateDashboard();
+        setInterval(updateDashboard, 2000);
+
+        // Aggiungi log iniziali
+        setTimeout(() => {
+            activateRobot('water', 1);
+        }, 1000);
+        
+        setTimeout(() => {
+            activateRobot('fertilize', 2);
+        }, 2500);
+    </script>
+</body>
+</html>
